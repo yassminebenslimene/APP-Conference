@@ -14,9 +14,19 @@
       } @else if (remainingPlaces() === 0) {
         <p class="error">Cette conférence est complète.</p>
       } @else {
-        <button type="button" class="confirm-btn" (click)="confirm()">
-          Confirmer l'inscription
-        </button>
+        <form class="inscription-form" #form="ngForm" (ngSubmit)="confirm()">
+          <label>
+            Nom
+            <input type="text" name="nom" [(ngModel)]="nom" required placeholder="Votre nom">
+          </label>
+          <label>
+            Email
+            <input type="email" name="email" [(ngModel)]="email" required email placeholder="vous@email.com">
+          </label>
+          <button type="submit" class="confirm-btn" [disabled]="form.invalid">
+            Confirmer l'inscription
+          </button>
+        </form>
       }
       <a routerLink="/conferences" class="back-link">Retour aux conférences</a>
     </div>

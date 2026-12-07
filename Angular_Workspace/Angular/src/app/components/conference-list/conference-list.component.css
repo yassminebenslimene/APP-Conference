@@ -247,3 +247,16 @@ a.subscribe-btn {
   background-color: #f44336;
   color: white;
 }
+
+.add-btn {
+  padding: 12px 18px;
+  border-radius: 4px;
+  background-color: #1e3a5f;
+  color: white;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.add-btn:hover {
+  background-color: #152a45;
+}

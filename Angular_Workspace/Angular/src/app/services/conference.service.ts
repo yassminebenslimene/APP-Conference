@@ -19,7 +19,7 @@ export class ConferenceService {
       id: 1,
       title: 'Angular 21 Conference',
       description: 'Découvrez les dernières fonctionnalités d\'Angular 21',
-      topic: 'Angular',
+      category: 'Angular',
       date: new Date('2027-11-15'),
       place: 'Tunis',
       maxParticipants: 100,
@@ -29,7 +29,7 @@ export class ConferenceService {
       id: 2,
       title: 'Signals Workshop',
       description: 'Atelier pratique sur les Signals Angular.',
-      topic: 'Angular',
+      category: 'Angular',
       date: new Date('2027-11-30'),
       place: 'Ariana',
       maxParticipants: 50,
@@ -39,7 +39,7 @@ export class ConferenceService {
       id: 3,
       title: 'Web Conference',
       description: 'Les tendances du web en 2027',
-      topic: 'Web',
+      category: 'Web',
       date: new Date('2027-11-20'),
       place: 'Sousse',
       maxParticipants: 120,
@@ -49,7 +49,7 @@ export class ConferenceService {
       id: 4,
       title: 'Cloud Summit',
       description: 'Déployer et superviser ses applications dans le cloud.',
-      topic: 'Cloud',
+      category: 'Cloud',
       date: new Date('2027-12-05'),
       place: 'Sfax',
       maxParticipants: 80,
@@ -69,7 +69,7 @@ export class ConferenceService {
 
   /** Liste des sujets disponibles, sans doublon */
   readonly topics = computed(() =>
-    [...new Set(this._conferences().map(conf => conf.topic))].sort()
+    [...new Set(this._conferences().map(conf => conf.category))].sort()
   );
 
   /** Catalogue filtré par sujet et par terme de recherche */
@@ -78,7 +78,7 @@ export class ConferenceService {
     const topic = this.selectedTopic();
 
     return this._conferences().filter(conf => {
-      const matchTopic = !topic || conf.topic === topic;
+      const matchTopic = !topic || conf.category === topic;
       const matchTerm =
         !term ||
         conf.title.toLowerCase().includes(term) ||
@@ -109,6 +109,14 @@ export class ConferenceService {
 
   clearSelection(): void {
     this.selectedId.set(null);
+  }
+
+  /** Ajoute une conférence au catalogue (l'id est généré ici) */
+  addConference(data: Omit<Conference, 'id'>): Conference {
+    const nextId = Math.max(0, ...this._conferences().map(conf => conf.id)) + 1;
+    const conference: Conference = { id: nextId, ...data };
+    this._conferences.update(list => [...list, conference]);
+    return conference;
   }
 
   /** Met à jour le nombre de participants (+1 réservation, -1 annulation) */

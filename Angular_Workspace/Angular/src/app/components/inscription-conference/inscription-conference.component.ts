@@ -1,4 +1,5 @@
 import { Component, computed, inject, input, numberAttribute } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { ConferenceService } from '../../services/conference.service';
 import { BookingService } from '../../services/booking.service';
@@ -14,7 +15,7 @@ import { BookingService } from '../../services/booking.service';
 @Component({
   selector: 'app-inscription-conference',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, FormsModule],
   templateUrl: './inscription-conference.component.html',
   styleUrls: ['./inscription-conference.component.css']
 })
@@ -26,6 +27,10 @@ export class InscriptionConferenceComponent {
   // Le nom de l'input doit être le même que le paramètre de la route
   id = input.required({ transform: numberAttribute });
   title = input.required<string>();
+
+  // Champs du formulaire d'inscription
+  nom = '';
+  email = '';
 
   // Recalculé automatiquement quand l'id de l'url change
   conference = computed(() => this.conferenceService.getById(this.id()));

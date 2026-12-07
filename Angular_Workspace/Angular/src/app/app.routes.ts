@@ -20,6 +20,16 @@ export const routes: Routes = [
   { path: 'notifications', component: NotificationsComponent },
   { path: 'communication-demo', component: CommunicationDemoComponent },
 
+  // Lazy loading : le code du formulaire d'ajout n'est téléchargé
+  // que lorsque l'utilisateur visite cette route (loadComponent).
+  {
+    path: 'conferences/add',
+    loadComponent: () =>
+      import('./pages/add-conference/add-conference.component').then(
+        m => m.AddConferenceComponent
+      )
+  },
+
   // Route avec child route : InscriptionConference est chargé DANS la page
   // des conférences (dans son propre <router-outlet>) sans prendre sa place.
   {
