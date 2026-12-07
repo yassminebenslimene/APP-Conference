@@ -7,4 +7,19 @@
       <p><strong>Email :</strong> {{ user.email }}</p>
     </div>
   </div>
+
+  <div class="bookings">
+    <h3>Mes réservations ({{ bookedConferences().length }})</h3>
+    @for (conference of bookedConferences(); track conference.id) {
+      <div class="booking-item">
+        <span>{{ conference.title }} — {{ conference.place }}</span>
+        <button type="button" (click)="cancel(conference.id)">Annuler</button>
+      </div>
+    } @empty {
+      <p class="empty">
+        Aucune réservation.
+        <a routerLink="/conferences">Voir les conférences</a>
+      </p>
+    }
+  </div>
 </div>

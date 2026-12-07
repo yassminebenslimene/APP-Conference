@@ -40,3 +40,34 @@
 .menu li a.active:hover {
   background-color: #1976D2;
 }
+
+.menu {
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.menu li a {
+  padding: 6px 12px;
+}
+
+.bookings {
+  display: flex !important;
+  align-items: center;
+  gap: 8px;
+}
+
+.badge {
+  display: inline-block;
+  min-width: 24px;
+  padding: 2px 8px;
+  border-radius: 12px;
+  background-color: #f44336;
+  color: white;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.badge.empty {
+  background-color: #9e9e9e;
+}

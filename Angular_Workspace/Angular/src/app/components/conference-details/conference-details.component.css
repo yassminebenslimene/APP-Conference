@@ -121,3 +121,7 @@
     font-size: 0.95rem;
   }
 }
+
+a.subscribe-btn-detail {
+  display: inline-block;
+}

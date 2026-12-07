@@ -1,10 +1,7 @@
 <div class="conferences-container">
-  <app-header></app-header>
-  <app-navigation></app-navigation>
-  
-  <div class="main-content">
-    <app-conference-list></app-conference-list>
-  </div>
-  
-  <app-footer></app-footer>
+  <app-conference-list></app-conference-list>
+
+  <!-- Child route : InscriptionConference est chargé ici, sous la liste,
+       sans remplacer la page des conférences -->
+  <router-outlet />
 </div>

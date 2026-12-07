@@ -1,0 +1,61 @@
+.inscription {
+  background-color: white;
+  border-left: 5px solid #2196F3;
+  padding: 25px 30px;
+  margin: 20px;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.inscription h2 {
+  color: #1e3a5f;
+  font-size: 1.3rem;
+  margin-bottom: 10px;
+}
+
+.inscription p {
+  margin: 6px 0;
+  color: #555;
+}
+
+.inscription-params {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #333 !important;
+}
+
+.inscription-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 15px;
+  margin-top: 15px;
+}
+
+.confirm-btn {
+  padding: 12px 20px;
+  border: none;
+  border-radius: 4px;
+  background-color: #2196F3;
+  color: white;
+  font-weight: 600;
+}
+
+.confirm-btn:hover {
+  background-color: #1976D2;
+}
+
+.back-link {
+  color: #1565c0;
+  text-decoration: underline;
+}
+
+.info {
+  color: #2e7d32 !important;
+  font-weight: 600;
+}
+
+.error {
+  color: #c62828 !important;
+  font-weight: 600;
+}

@@ -4,51 +4,83 @@
       <span class="icon">📅</span>
       Liste des conférences à venir
     </h2>
-    <p class="subtitle">Cliquez sur une conférence pour afficher ses détails.</p>
+    <p class="subtitle">
+      Cliquez sur une conférence pour afficher ses détails.
+      Vous avez <strong>{{ bookingCount() }}</strong> réservation(s).
+    </p>
   </div>
 
-  <!-- Barre de recherche -->
+  <!-- Recherche + filtrage par sujet (l'état est dans ConferenceService) -->
   <div class="search-section">
-    <input 
-      type="text" 
-      class="search-input" 
+    <input
+      type="text"
+      class="search-input"
       placeholder="Taper le titre de la conférence"
-      [(ngModel)]="searchTerm">
+      [ngModel]="searchTerm()"
+      (ngModelChange)="searchTerm.set($event)">
+
+    <select
+      class="topic-select"
+      [ngModel]="selectedTopic()"
+      (ngModelChange)="selectedTopic.set($event)">
+      <option value="">Tous les sujets</option>
+      @for (topic of topics(); track topic) {
+        <option [value]="topic">{{ topic }}</option>
+      }
+    </select>
   </div>
 
-  <!-- Message si aucune conférence -->
-  <div *ngIf="conferences().length === 0" class="no-conferences">
-    <p>Aucune conférence enregistrée pour le moment.</p>
-  </div>
-
-  <!-- Message si aucun résultat de recherche -->
-  <div *ngIf="conferences().length > 0 && filteredConferences.length === 0" class="no-results">
-    <p>Aucune conférence ne correspond à votre recherche.</p>
-  </div>
-
-  <!-- Liste des conférences -->
-  <div class="conferences-grid">
-    <div 
-      *ngFor="let conference of filteredConferences" 
-      class="conference-card"
-      (click)="selectConference(conference)"
-      [class.selected]="selectedConference()?.id === conference.id">
-      <h3>{{ conference.title | uppercase }}</h3>
-      <p class="description">{{ conference.description }}</p>
-      
-      <div class="conference-details">
-        <p><strong>Date :</strong> {{ formatDate(conference.date) }}</p>
-        <p><strong>Lieu :</strong> {{ conference.place }}</p>
-        <p><strong>Places restantes :</strong> {{ getRemainingPlaces(conference) }}</p>
-      </div>
-
-      <button 
-        (click)="subscribe(conference); $event.stopPropagation()"
-        [ngStyle]="{ 'background-color': getButtonStatus(conference).color }"
-        class="subscribe-btn"
-        [disabled]="getRemainingPlaces(conference) === 0">
-        S'inscrire
-      </button>
+  @if (conferences().length === 0) {
+    <div class="no-conferences">
+      <p>Aucune conférence enregistrée pour le moment.</p>
     </div>
+  } @else if (filteredConferences().length === 0) {
+    <div class="no-results">
+      <p>Aucune conférence ne correspond à votre recherche.</p>
+    </div>
+  }
+
+  <div class="conferences-grid">
+    @for (conference of filteredConferences(); track conference.id) {
+      <div
+        class="conference-card"
+        (click)="selectConference(conference)"
+        [class.selected]="selectedConference()?.id === conference.id">
+        <h3>{{ conference.title | uppercase }}</h3>
+        <span class="topic-tag">{{ conference.topic }}</span>
+        <p class="description">{{ conference.description }}</p>
+
+        <div class="conference-details">
+          <p><strong>Date :</strong> {{ formatDate(conference.date) }}</p>
+          <p><strong>Lieu :</strong> {{ conference.place }}</p>
+          <p><strong>Places restantes :</strong> {{ getRemainingPlaces(conference) }}</p>
+        </div>
+
+        <div class="card-actions" (click)="$event.stopPropagation()">
+          @if (isBooked(conference)) {
+            <span class="booked-label">✔ Réservée</span>
+            <button type="button" class="cancel-btn" (click)="cancel(conference)">Annuler</button>
+          } @else if (getRemainingPlaces(conference) === 0) {
+            <button type="button" class="subscribe-btn" [style.background-color]="getButtonColor(conference)" disabled>
+              Complet
+            </button>
+          } @else {
+            <!-- Route paramétrée : InscriptionConference remplace la page (Figure 2) -->
+            <a
+              class="subscribe-btn"
+              [style.background-color]="getButtonColor(conference)"
+              [routerLink]="['/inscription', conference.id, conference.title]">
+              S'inscrire
+            </a>
+            <!-- Child route : InscriptionConference s'affiche sous la liste (Figure 3) -->
+            <a
+              class="subscribe-btn subscribe-btn-child"
+              [routerLink]="['/conferences', 'inscription', conference.id, conference.title]">
+              S'inscrire ici
+            </a>
+          }
+        </div>
+      </div>
+    }
   </div>
 </div>

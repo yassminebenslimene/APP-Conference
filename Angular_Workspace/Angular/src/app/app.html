@@ -1,1 +1,11 @@
-<router-outlet />
+<div class="app-container">
+  <app-header />
+  <app-navigation />
+
+  <!-- Emplacement où le routeur charge le composant associé au path courant -->
+  <main class="app-content">
+    <router-outlet />
+  </main>
+
+  <app-footer />
+</div>

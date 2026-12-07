@@ -41,12 +41,17 @@
     </div>
 
     <div class="actions">
-      <button 
-        (click)="subscribe(selectedConference()!)"
-        class="subscribe-btn-detail"
-        [disabled]="getRemainingPlaces(selectedConference()!) === 0">
-        S'inscrire
-      </button>
+      @if (isBooked(selectedConference()!)) {
+        <p class="detail-value">✔ Vous avez réservé cette conférence.</p>
+      } @else if (getRemainingPlaces(selectedConference()!) === 0) {
+        <button class="subscribe-btn-detail" disabled>Complet</button>
+      } @else {
+        <a
+          class="subscribe-btn-detail"
+          [routerLink]="['/inscription', selectedConference()!.id, selectedConference()!.title]">
+          S'inscrire
+        </a>
+      }
     </div>
   </div>
 </div>

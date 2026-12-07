@@ -1,0 +1,27 @@
+<div class="inscription">
+  <h2>Inscription à la conférence</h2>
+
+  <!-- id et title viennent directement de l'url -->
+  <p class="inscription-params">{{ id() }} - {{ title() }}</p>
+
+  @if (conference(); as conf) {
+    <p><strong>Lieu :</strong> {{ conf.place }}</p>
+    <p><strong>Places restantes :</strong> {{ remainingPlaces() }}</p>
+
+    <div class="inscription-actions">
+      @if (alreadyBooked()) {
+        <p class="info">✔ Vous êtes déjà inscrit(e) à cette conférence.</p>
+      } @else if (remainingPlaces() === 0) {
+        <p class="error">Cette conférence est complète.</p>
+      } @else {
+        <button type="button" class="confirm-btn" (click)="confirm()">
+          Confirmer l'inscription
+        </button>
+      }
+      <a routerLink="/conferences" class="back-link">Retour aux conférences</a>
+    </div>
+  } @else {
+    <p class="error">Aucune conférence ne correspond à l'identifiant {{ id() }}.</p>
+    <a routerLink="/conferences" class="back-link">Retour aux conférences</a>
+  }
+</div>
