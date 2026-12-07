@@ -1,66 +1,131 @@
 import { Component, inject } from '@angular/core';
-import { UpperCasePipe } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 import { Conference } from '../../models/conference.model';
 import { ConferenceService } from '../../services/conference.service';
-import { BookingService } from '../../services/booking.service';
+import { RegistrationFormComponent } from '../registration-form/registration-form.component';
 
-/**
- * Composant d'AFFICHAGE du catalogue.
- * Toute la logique (données, filtrage, réservations) est dans les services.
- */
 @Component({
   selector: 'app-conference-list',
   standalone: true,
-  imports: [UpperCasePipe, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RegistrationFormComponent],
   templateUrl: './conference-list.component.html',
   styleUrls: ['./conference-list.component.css']
 })
 export class ConferenceListComponent {
-  // Injection des dépendances avec inject()
-  private readonly conferenceService = inject(ConferenceService);
-  private readonly bookingService = inject(BookingService);
+  // Injection du service
+  private conferenceService = inject(ConferenceService);
 
-  // Signals exposés au template
+  // Signal pour les conférences (réactif)
   conferences = this.conferenceService.conferences;
-  filteredConferences = this.conferenceService.filteredConferences;
+
+  // Signal pour la conférence sélectionnée
   selectedConference = this.conferenceService.selectedConference;
-  topics = this.conferenceService.topics;
-  searchTerm = this.conferenceService.searchTerm;
-  selectedTopic = this.conferenceService.selectedTopic;
-  bookingCount = this.bookingService.bookingCount;
 
+  searchTerm: string = '';
+  
+  // Gestion du formulaire d'inscription
+  showRegistrationForm = false;
+  conferenceToRegister: Conference | null = null;
+
+  /**
+   * Calcule le nombre de places restantes
+   */
   getRemainingPlaces(conference: Conference): number {
-    return this.conferenceService.getRemainingPlaces(conference);
+    return conference.maxParticipants - conference.nbParticipants;
   }
 
-  isBooked(conference: Conference): boolean {
-    return this.bookingService.isBooked(conference.id);
-  }
-
-  /** Couleur du bouton d'inscription selon les places restantes */
-  getButtonColor(conference: Conference): string {
+  /**
+   * Détermine la couleur et l'état du bouton d'inscription
+   */
+  getButtonStatus(conference: Conference): { color: string; status: string } {
     const remaining = this.getRemainingPlaces(conference);
+
     if (remaining === 0) {
-      return '#f44336';
+      return { color: 'red', status: 'Complet' };
+    } else if (remaining < 10) {
+      return { color: 'orange', status: 'Places limitées' };
+    } else {
+      return { color: 'green', status: 'Disponible' };
     }
-    return remaining < 10 ? '#FF9800' : '#4CAF50';
   }
 
+  /**
+   * Formate la date au format français
+   */
   formatDate(date: Date): string {
-    return new Date(date).toLocaleDateString('fr-FR', {
+    const d = new Date(date);
+    const options: Intl.DateTimeFormatOptions = {
       year: 'numeric',
       month: '2-digit',
       day: '2-digit'
-    });
+    };
+    return d.toLocaleDateString('fr-FR', options);
   }
 
+  /**
+   * Filtre les conférences selon le terme de recherche
+   */
+  get filteredConferences(): Conference[] {
+    const allConferences = this.conferences();
+    if (!this.searchTerm.trim()) {
+      return allConferences;
+    }
+
+    const term = this.searchTerm.toLowerCase();
+    return allConferences.filter(conf =>
+      conf.title.toLowerCase().includes(term) ||
+      conf.place.toLowerCase().includes(term)
+    );
+  }
+
+  /**
+   * Sélectionne une conférence et l'affiche dans les détails
+   */
   selectConference(conference: Conference): void {
     this.conferenceService.selectConference(conference);
   }
 
-  cancel(conference: Conference): void {
-    this.bookingService.cancel(conference.id);
+  /**
+   * Ouvre le formulaire d'inscription
+   */
+  openRegistrationForm(conference: Conference, event: Event): void {
+    event.stopPropagation();
+    this.conferenceToRegister = conference;
+    this.showRegistrationForm = true;
+  }
+
+  /**
+   * Ferme le formulaire d'inscription
+   */
+  closeRegistrationForm(): void {
+    this.showRegistrationForm = false;
+    this.conferenceToRegister = null;
+  }
+
+  /**
+   * Gère la soumission du formulaire
+   */
+  handleRegistrationSubmit(formData: { name: string; email: string; phone: string }): void {
+    if (this.conferenceToRegister) {
+      console.log('Inscription réussie:', {
+        conference: this.conferenceToRegister.title,
+        participant: formData
+      });
+      
+      // Augmenter le nombre de participants
+      if (this.getRemainingPlaces(this.conferenceToRegister) > 0) {
+        this.conferenceService.updateParticipants(this.conferenceToRegister.id, 1);
+      }
+    }
+  }
+
+  /**
+   * Augmente le nombre de participants lors de l'inscription
+   */
+  subscribe(conference: Conference): void {
+    if (this.getRemainingPlaces(conference) > 0) {
+      this.conferenceService.updateParticipants(conference.id, 1);
+    }
   }
 }

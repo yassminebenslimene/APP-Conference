@@ -1,0 +1,82 @@
+<!-- Overlay sombre -->
+<div class="modal-overlay" (click)="closeForm()"></div>
+
+<!-- Modal du formulaire -->
+<div class="modal-container">
+  <!-- En-tête du formulaire -->
+  <div class="modal-header">
+    <h2>Formulaire d'inscription</h2>
+    <button class="close-btn" (click)="closeForm()">✕</button>
+  </div>
+
+  <!-- Contenu du formulaire -->
+  <div class="modal-content">
+    <!-- Info de la conférence -->
+    <div class="conference-info" *ngIf="conference">
+      <p class="info-label">Conférence sélectionnée :</p>
+      <p class="info-value">{{ conference.title | uppercase }}</p>
+      <p class="info-subtext">{{ conference.date | date: 'dd/MM/yyyy' }} - {{ conference.place }}</p>
+    </div>
+
+    <!-- Message de succès -->
+    <div *ngIf="submitted" class="success-message">
+      <p>✓ Inscription réussie !</p>
+      <p class="thanks-text">Merci de votre inscription.</p>
+    </div>
+
+    <!-- Formulaire -->
+    <form *ngIf="!submitted" (ngSubmit)="submitForm()" class="registration-form">
+      <!-- Champ Nom -->
+      <div class="form-group">
+        <label for="name">Nom complet *</label>
+        <input
+          type="text"
+          id="name"
+          [(ngModel)]="formData.name"
+          name="name"
+          placeholder="Entrez votre nom complet"
+          class="form-input">
+      </div>
+
+      <!-- Champ Email -->
+      <div class="form-group">
+        <label for="email">Email *</label>
+        <input
+          type="email"
+          id="email"
+          [(ngModel)]="formData.email"
+          name="email"
+          placeholder="Entrez votre email"
+          class="form-input">
+      </div>
+
+      <!-- Champ Téléphone -->
+      <div class="form-group">
+        <label for="phone">Téléphone *</label>
+        <input
+          type="tel"
+          id="phone"
+          [(ngModel)]="formData.phone"
+          name="phone"
+          placeholder="Entrez votre numéro de téléphone"
+          class="form-input">
+      </div>
+
+      <!-- Boutons -->
+      <div class="form-actions">
+        <button
+          type="button"
+          class="btn-cancel"
+          (click)="closeForm()">
+          Annuler
+        </button>
+        <button
+          type="submit"
+          class="btn-submit"
+          [disabled]="!isFormValid">
+          S'inscrire
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
